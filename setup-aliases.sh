@@ -257,6 +257,65 @@ echo "Configs aplicadas! Reinicie o i3: Mod+Shift+R"
 CONFIGSEOF
     chmod +x "${BIN_DIR}/apply-configs"
 
+    # ── espanso ──
+    # Leva os atalhos de texto (dotfiles/espanso/match/base.yml) para a pasta
+    # que o app de expansão lê no celular. Baixa UM arquivo, não clona repo.
+    cat > "${BIN_DIR}/espanso" << 'ESPANSOEOF'
+#!/data/data/com.termux/files/usr/bin/bash
+# espanso — Atualiza os atalhos de texto (.base.yml) no celular
+#
+#   espanso              baixa a versão do repositório
+#   espanso --forcar     sobrescreve mesmo se o arquivo local foi alterado
+#
+# O arquivo vem do repo dotfiles (público) — não precisa de token nem de clone.
+# Quem expande é o app (Expandroid), que lê a pasta abaixo.
+
+URL="https://raw.githubusercontent.com/emmanuelcandido/dotfiles/main/espanso/match/base.yml"
+DIR="${ESPANSO_DIR:-$HOME/storage/shared/Documents/espanso}"
+FILE="$DIR/match/base.yml"
+HASH="$DIR/.ultimo-baixado"
+
+if [ ! -d "$HOME/storage/shared" ]; then
+    echo "ERRO: pasta compartilhada indisponível. Rode primeiro: termux-setup-storage"
+    exit 1
+fi
+
+mkdir -p "$DIR/match"
+
+# Não apaga edição feita no celular: se o arquivo local mudou desde o último
+# download, para e avisa (sobrescrever em silêncio seria perda de dado).
+if [ -f "$FILE" ] && [ -f "$HASH" ] && [ "$1" != "--forcar" ]; then
+    if [ "$(sha256sum "$FILE" | cut -d' ' -f1)" != "$(cat "$HASH" 2>/dev/null)" ]; then
+        echo "AVISO: o base.yml do celular foi alterado desde o último download."
+        echo "Não vou sobrescrever. Se quer mesmo, rode: espanso --forcar"
+        exit 1
+    fi
+fi
+
+# Baixa em arquivo temporário e só troca depois de validar: download cortado
+# não pode deixar o app lendo um YAML pela metade.
+TMP="$FILE.novo"
+if ! curl -fsSL "$URL" -o "$TMP"; then
+    rm -f "$TMP"
+    echo "ERRO: download falhou (rede ou URL). Nada foi alterado."
+    exit 1
+fi
+if ! grep -q '^matches:' "$TMP"; then
+    rm -f "$TMP"
+    echo "ERRO: o arquivo baixado não parece o base.yml. Nada foi alterado."
+    exit 1
+fi
+
+mv "$TMP" "$FILE"
+sha256sum "$FILE" | cut -d' ' -f1 > "$HASH"
+
+echo "Atalhos atualizados — $(grep -c '^  - trigger:' "$FILE") gatilhos:"
+grep '^  - trigger:' "$FILE" | sed 's/.*trigger: *"\([^"]*\)".*/  \1/'
+echo "Arquivo: $FILE"
+echo "Se o app não viu, abra-o e importe/apontando para essa pasta de novo."
+ESPANSOEOF
+    chmod +x "${BIN_DIR}/espanso"
+
     # ── uninstall-arch ──
     cat > "${BIN_DIR}/uninstall-arch" << 'UNINSTALLEOF'
 #!/data/data/com.termux/files/usr/bin/bash
