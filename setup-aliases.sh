@@ -316,6 +316,32 @@ echo "Se o app não viu, abra-o e importe/apontando para essa pasta de novo."
 ESPANSOEOF
     chmod +x "${BIN_DIR}/espanso"
 
+    # ── dots ──
+    # UM comando para atualizar os dotfiles do Termux: baixa os comandos/shell
+    # publicados e, junto, puxa os atalhos de texto. É o que o dono usa quando
+    # atualiza o repositório e quer o celular em dia.
+    cat > "${BIN_DIR}/dots" << 'DOTSEOF'
+#!/data/data/com.termux/files/usr/bin/bash
+# dots — Atualiza os dotfiles do Termux com o que está no repositório
+#
+#   dots          atualiza comandos e shell, e puxa os atalhos de texto
+#
+# O repositório é público: não precisa de token nem de clone. Quem edita é o
+# dono pelo repositório; o celular só PUXA.
+
+URL="https://raw.githubusercontent.com/emmanuelcandido/termux-aliases/main/setup-aliases.sh"
+
+echo "[dots] atualizando comandos e shell do Termux..."
+if ! bash <(curl -fsSL "$URL"); then
+    echo "ERRO: não consegui baixar $URL (sem rede?)"
+    exit 1
+fi
+
+echo "[dots] puxando os atalhos de texto..."
+bash "$HOME/.local/bin/espanso" || echo "AVISO: os comandos atualizaram, mas os atalhos de texto não."
+DOTSEOF
+    chmod +x "${BIN_DIR}/dots"
+
     # ── uninstall-arch ──
     cat > "${BIN_DIR}/uninstall-arch" << 'UNINSTALLEOF'
 #!/data/data/com.termux/files/usr/bin/bash
@@ -569,7 +595,7 @@ CCGRAMRST
         ln -sf "${BIN_DIR}/${_cmd}" "${HOME}/${_cmd}"
     done
 
-    echo "[aliases] Comandos criados: start-arch, start-arch-cli, start-kde, stop-arch, uninstall-arch, apply-configs, espanso (atalhos de texto), vps-* (14: shell/tmux/claude/cc-or/pi/pi-coder/herdr/deploy/logs), ccgram-restart"
+    echo "[aliases] Comandos criados: start-arch, start-arch-cli, start-kde, stop-arch, uninstall-arch, apply-configs, espanso (atalhos de texto), dots (atualiza tudo), vps-* (14: shell/tmux/claude/cc-or/pi/pi-coder/herdr/deploy/logs), ccgram-restart"
 }
 
 # Execução direta instala/atualiza tudo (idempotente — 04/09):
