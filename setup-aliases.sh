@@ -569,7 +569,7 @@ CCGRAMRST
         ln -sf "${BIN_DIR}/${_cmd}" "${HOME}/${_cmd}"
     done
 
-    echo "[aliases] Comandos criados: start-arch, start-arch-cli, start-kde, stop-arch, uninstall-arch, apply-configs, vps-* (14: shell/tmux/claude/cc-or/pi/pi-coder/herdr/deploy/logs), ccgram-restart"
+    echo "[aliases] Comandos criados: start-arch, start-arch-cli, start-kde, stop-arch, uninstall-arch, apply-configs, espanso (atalhos de texto), vps-* (14: shell/tmux/claude/cc-or/pi/pi-coder/herdr/deploy/logs), ccgram-restart"
 }
 
 # Execução direta instala/atualiza tudo (idempotente — 04/09):
